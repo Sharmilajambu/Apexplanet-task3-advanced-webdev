@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Apexplanet — News & Quiz</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --ink: #0f0e0c;
+  --paper: #f7f4ef;
+  --cream: #ede9e1;
+  --rule: #d4cfc6;
+  --accent: #c8401a;
+  --accent-light: #f9ede9;
+  --gold: #c49a2a;
+  --muted: #7a7570;
+  --white: #ffffff;
+  --serif: 'Playfair Display', Georgia, serif;
+  --sans: 'DM Sans', sans-serif;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:var(--sans);background:var(--paper);color:var(--ink);min-height:100vh}
+
+header{background:var(--ink);padding:0 24px;position:sticky;top:0;z-index:200}
+.masthead-top{display:flex;align-items:center;justify-content:space-between;padding:14px 0;border-bottom:1px solid #2a2926}
+.logo{font-family:var(--serif);font-size:1.9rem;font-weight:900;color:var(--white);letter-spacing:-1px}
+.logo span{color:var(--accent)}
+.masthead-date{font-size:.72rem;color:#888}
+.masthead-tagline{text-align:center;font-size:.68rem;letter-spacing:3px;text-transform:uppercase;color:#555;padding:7px 0;border-bottom:1px solid #2a2926}
+.cat-nav{display:flex;overflow-x:auto;scrollbar-width:none}
+.cat-nav::-webkit-scrollbar{display:none}
+.cat-btn{background:transparent;border:none;color:#aaa;font-family:var(--sans);font-size:.75rem;font-weight:500;padding:12px 18px;cursor:pointer;white-space:nowrap;border-bottom:2px solid transparent;transition:all .2s}
+.cat-btn:hover{color:var(--white)}
+.cat-btn.active{color:var(--white);border-bottom-color:var(--accent)}
+
+main{max-width:1160px;margin:0 auto;padding:32px 20px}
+
+.carousel-wrap{position:relative;border-radius:10px;overflow:hidden;margin-bottom:32px;box-shadow:0 4px 24px rgba(0,0,0,.15)}
+.carousel-track{display:flex;transition:transform .5s cubic-bezier(.4,0,.2,1)}
+.carousel-slide{min-width:100%;position:relative;cursor:pointer}
+.carousel-slide img{width:100%;height:340px;object-fit:cover;display:block}
+.carousel-slide .slide-overlay{
+  position:absolute;inset:0;
+  background:linear-gradient(to top, rgba(0,0,0,.82) 0%, rgba(0,0,0,.1) 60%);
+  display:flex;flex-direction:column;justify-content:flex-end;padding:28px 32px
+}
+.slide-source{font-size:.68rem;letter-spacing:2px;text-transform:uppercase;color:rgba(255,255,255,.65);margin-bottom:8px}
+.slide-title{font-family:var(--serif);font-size:1.55rem;font-weight:900;color:#fff;line-height:1.3;margin-bottom:12px;max-width:680px}
+.slide-quiz-btn{display:inline-flex;align-items:center;gap:6px;background:var(--accent);color:#fff;border:none;font-family:var(--sans);font-weight:600;font-size:.78rem;padding:9px 18px;border-radius:6px;cursor:pointer;transition:opacity .18s;align-self:flex-start}
+.slide-quiz-btn:hover{opacity:.88}
+.carousel-prev,.carousel-next{position:absolute;top:50%;transform:translateY(-50%);background:rgba(0,0,0,.5);border:none;color:#fff;width:40px;height:40px;border-radius:50%;font-size:1.1rem;cursor:pointer;transition:background .18s;z-index:10;display:flex;align-items:center;justify-content:center}
+.carousel-prev{left:14px}
+.carousel-next{right:14px}
+.carousel-prev:hover,.carousel-next:hover{background:rgba(0,0,0,.8)}
+.carousel-dots{position:absolute;bottom:14px;right:20px;display:flex;gap:6px}
+.dot{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.4);cursor:pointer;transition:background .2s,transform .2s}
+.dot.active{background:#fff;transform:scale(1.3)}
+
+.breaking-strip{display:flex;align-items:center;gap:12px;background:var(--accent);color:var(--white);padding:9px 16px;border-radius:4px;margin-bottom:28px;overflow:hidden}
+.breaking-label{font-size:.68rem;font-weight:600;letter-spacing:2px;text-transform:uppercase;background:var(--white);color:var(--accent);padding:3px 8px;border-radius:2px;white-space:nowrap;flex-shrink:0}
+.breaking-text{font-size:.82rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+.section-rule{display:flex;align-items:center;gap:14px;margin-bottom:20px}
+.section-rule h2{font-family:var(--serif);font-size:1.1rem;font-weight:700;white-space:nowrap}
+.section-rule::after{content:'';flex:1;height:1px;background:var(--rule)}
+
+.news-grid{display:grid;grid-template-columns:2fr 1fr;gap:24px;margin-bottom:40px}
+.news-card{background:var(--white);border-radius:6px;overflow:hidden;box-shadow:0 2px 12px rgba(15,14,12,.08);cursor:pointer;transition:transform .2s,box-shadow .2s;display:flex;flex-direction:column}
+.news-card:hover{transform:translateY(-2px);box-shadow:0 8px 28px rgba(15,14,12,.13)}
+.news-card.featured{grid-row:span 2}
+.news-card.featured .card-body{padding:20px;flex:1}
+.news-card.featured .card-headline{font-size:1.45rem;line-height:1.3}
+.card-img-wrap{overflow:hidden;flex-shrink:0}
+.card-img-wrap img{width:100%;height:220px;object-fit:cover;display:block;transition:transform .4s}
+.news-card:hover .card-img-wrap img{transform:scale(1.04)}
+.card-img-placeholder{background:var(--cream);height:220px;display:flex;align-items:center;justify-content:center;font-size:2.5rem;color:var(--rule)}
+.card-body{padding:16px;flex:1;display:flex;flex-direction:column}
+.card-source{font-size:.67rem;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;color:var(--accent);margin-bottom:8px}
+.card-headline{font-family:var(--serif);font-size:1rem;font-weight:700;line-height:1.4;margin-bottom:8px;flex:1}
+.card-desc{font-size:.78rem;color:var(--muted);line-height:1.6;margin-bottom:10px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.card-footer{display:flex;align-items:center;justify-content:space-between;padding-top:10px;border-top:1px solid var(--cream);margin-top:auto}
+.card-time{font-size:.68rem;color:var(--muted)}
+.card-quiz-btn{background:var(--accent-light);color:var(--accent);border:none;font-family:var(--sans);font-size:.7rem;font-weight:600;padding:5px 12px;border-radius:99px;cursor:pointer;transition:all .18s}
+.card-quiz-btn:hover{background:var(--accent);color:var(--white)}
+.side-list{display:flex;flex-direction:column;gap:16px}
+.side-card{background:var(--white);border-radius:6px;padding:14px;box-shadow:0 2px 12px rgba(15,14,12,.08);cursor:pointer;transition:transform .2s;display:flex;gap:12px;align-items:flex-start}
+.side-card:hover{transform:translateX(3px)}
+.side-num{font-family:var(--serif);font-size:1.6rem;font-weight:900;color:var(--rule);line-height:1;flex-shrink:0;width:28px}
+.side-content{flex:1}
+.side-source{font-size:.65rem;font-weight:600;letter-spacing:1px;text-transform:uppercase;color:var(--accent);margin-bottom:4px}
+.side-headline{font-family:var(--serif);font-size:.88rem;font-weight:700;line-height:1.35;margin-bottom:6px}
+.side-quiz-btn{background:none;border:1px solid var(--rule);color:var(--muted);font-family:var(--sans);font-size:.67rem;padding:3px 10px;border-radius:99px;cursor:pointer;transition:all .18s}
+.side-quiz-btn:hover{border-color:var(--accent);color:var(--accent)}
+.more-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-bottom:40px}
+
+.skeleton{background:linear-gradient(90deg,var(--cream) 25%,var(--rule) 50%,var(--cream) 75%);background-size:200% 100%;animation:shimmer 1.4s infinite;border-radius:4px}
+@keyframes shimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}
+
+.modal-overlay{position:fixed;inset:0;z-index:500;background:rgba(15,14,12,.7);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:20px;opacity:0;pointer-events:none;transition:opacity .25s}
+.modal-overlay.open{opacity:1;pointer-events:all}
+.quiz-modal{background:var(--white);border-radius:12px;width:100%;max-width:520px;max-height:90vh;overflow-y:auto;transform:translateY(20px);transition:transform .25s;position:relative}
+.modal-overlay.open .quiz-modal{transform:translateY(0)}
+.quiz-modal-head{background:var(--ink);padding:20px 24px;border-radius:12px 12px 0 0}
+.qm-label{font-size:.65rem;letter-spacing:2px;text-transform:uppercase;color:#888;margin-bottom:6px}
+.qm-title{font-family:var(--serif);font-size:1rem;color:var(--white);line-height:1.4}
+.quiz-modal-body{padding:24px}
+.qm-loading{text-align:center;padding:40px 20px}
+.qm-spinner{width:36px;height:36px;border-radius:50%;border:3px solid var(--cream);border-top-color:var(--accent);animation:spin .7s linear infinite;margin:0 auto 14px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.qm-loading p{color:var(--muted);font-size:.85rem}
+.qm-progress-bar{height:3px;background:var(--cream);border-radius:99px;margin-bottom:24px;overflow:hidden}
+.qm-progress-fill{height:100%;background:var(--accent);border-radius:99px;transition:width .4s}
+.qm-q-num{font-size:.7rem;color:var(--muted);letter-spacing:1px;text-transform:uppercase;margin-bottom:10px}
+.qm-question{font-family:var(--serif);font-size:1.15rem;font-weight:700;line-height:1.5;margin-bottom:22px}
+.qm-options{display:flex;flex-direction:column;gap:10px}
+.qm-opt{background:var(--paper);border:1.5px solid var(--rule);color:var(--ink);font-family:var(--sans);font-size:.88rem;padding:13px 16px;border-radius:8px;cursor:pointer;transition:all .15s;text-align:left;display:flex;align-items:center;gap:12px}
+.qm-opt:hover:not(:disabled){border-color:var(--accent);background:var(--accent-light)}
+.qm-opt.correct{border-color:#2d7a4f;background:#edf7f1;color:#2d7a4f}
+.qm-opt.wrong{border-color:var(--accent);background:var(--accent-light);color:var(--accent)}
+.qm-opt:disabled{cursor:not-allowed}
+.opt-key{width:24px;height:24px;border-radius:4px;background:var(--white);border:1px solid var(--rule);font-size:.7rem;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.qm-feedback{margin-top:16px;padding:12px 16px;border-radius:8px;font-size:.82rem;line-height:1.6;display:none}
+.qm-feedback.show{display:block}
+.qm-feedback.ok{background:#edf7f1;color:#2d7a4f;border-left:3px solid #2d7a4f}
+.qm-feedback.bad{background:var(--accent-light);color:#8a2a12;border-left:3px solid var(--accent)}
+.qm-actions{display:flex;align-items:center;justify-content:space-between;margin-top:20px}
+.qm-score{font-size:.78rem;color:var(--muted)}
+.btn-ink{background:var(--ink);color:var(--white);font-family:var(--sans);font-weight:600;font-size:.82rem;padding:10px 22px;border:none;border-radius:6px;cursor:pointer;transition:background .18s}
+.btn-ink:hover{background:#2a2926}
+.btn-ink:disabled{opacity:.4;cursor:not-allowed}
+.btn-close{position:absolute;top:14px;right:16px;background:rgba(255,255,255,.1);border:none;color:#aaa;width:28px;height:28px;border-radius:50%;font-size:1rem;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:background .18s}
+.btn-close:hover{background:rgba(255,255,255,.2);color:#fff}
+.qm-result{text-align:center;padding:16px 0 8px}
+.result-badge{width:80px;height:80px;border-radius:50%;background:var(--ink);display:flex;align-items:center;justify-content:center;font-size:1.8rem;margin:0 auto 16px}
+.result-score{font-family:var(--serif);font-size:2rem;font-weight:900;margin-bottom:4px}
+.result-label{font-size:.9rem;color:var(--muted);margin-bottom:20px}
+.btn-accent{background:var(--accent);color:var(--white);font-family:var(--sans);font-weight:600;font-size:.82rem;padding:10px 22px;border:none;border-radius:6px;cursor:pointer;transition:opacity .18s}
+.btn-accent:hover{opacity:.88}
+.state-msg{text-align:center;padding:60px 20px;color:var(--muted);font-size:.9rem}
+.state-msg span{display:block;font-size:2.5rem;margin-bottom:12px}
+
+@media(max-width:800px){.news-grid{grid-template-columns:1fr}.more-grid{grid-template-columns:1fr 1fr}.carousel-slide img{height:260px}.slide-title{font-size:1.2rem}}
+@media(max-width:560px){.logo{font-size:1.5rem}.more-grid{grid-template-columns:1fr}main{padding:20px 14px}.cat-btn{padding:12px 13px;font-size:.7rem}.carousel-slide img{height:200px}.slide-title{font-size:1rem}.slide-overlay{padding:18px 18px}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="masthead-top">
+    <div class="logo">Apexplanet-task3<span>.</span></div>
+    <div class="masthead-date" id="todayDate"></div>
+  </div>
+  <div class="masthead-tagline">Stay informed · Stay sharp</div>
+  <div class="cat-nav" id="catNav">
+    <button class="cat-btn active" onclick="loadCategory('general',this)">Top Stories</button>
+    <button class="cat-btn" onclick="loadCategory('technology',this)">Technology</button>
+    <button class="cat-btn" onclick="loadCategory('science',this)">Science</button>
+    <button class="cat-btn" onclick="loadCategory('business',this)">Business</button>
+    <button class="cat-btn" onclick="loadCategory('health',this)">Health</button>
+    <button class="cat-btn" onclick="loadCategory('sports',this)">Sports</button>
+    <button class="cat-btn" onclick="loadCategory('entertainment',this)">Entertainment</button>
+  </div>
+</header>
+
+<main>
+  <div class="carousel-wrap" id="carouselWrap" style="display:none">
+    <div class="carousel-track" id="carouselTrack"></div>
+    <button class="carousel-prev" onclick="carouselMove(-1)">&#8592;</button>
+    <button class="carousel-next" onclick="carouselMove(1)">&#8594;</button>
+    <div class="carousel-dots" id="carouselDots"></div>
+  </div>
+
+  <div class="breaking-strip">
+    <span class="breaking-label">Live</span>
+    <span class="breaking-text" id="breakingText">Loading latest headlines…</span>
+  </div>
+
+  <div class="section-rule"><h2>Headlines</h2></div>
+  <div class="news-grid" id="newsGrid"></div>
+
+  <div class="section-rule"><h2>More Stories</h2></div>
+  <div class="more-grid" id="moreGrid"></div>
+</main>
+
+<div class="modal-overlay" id="modalOverlay" onclick="handleOverlayClick(event)">
+  <div class="quiz-modal" id="quizModal">
+    <button class="btn-close" onclick="closeQuiz()">✕</button>
+    <div class="quiz-modal-head">
+      <div class="qm-label">Quiz · Based on this article</div>
+      <div class="qm-title" id="qmArticleTitle"></div>
+    </div>
+    <div class="quiz-modal-body" id="quizModalBody"></div>
+  </div>
+</div>
+
+<script>
+document.getElementById('todayDate').textContent = new Date().toLocaleDateString('en-US',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+
+const MOCK = {
+  general:[
+    {title:"Global Leaders Finalize 2030 Emissions Targets at Geneva Climate Summit",description:"World leaders signed a landmark agreement committing to a 45% reduction in carbon emissions by 2030. The deal includes binding targets for the G20 nations and a $100 billion annual climate fund for developing countries.",source:"Reuters",time:"2h ago",img:"https://images.unsplash.com/photo-1504711434969-e33886168f5c?w=800&q=70",topics:["climate summit","emissions targets","Geneva","G20","carbon reduction","climate fund"]},
+    {title:"Scientists Discover Antibiotic That Kills Drug-Resistant Bacteria",description:"MIT researchers identified a compound from soil bacteria that effectively targets MRSA and other superbugs, potentially marking a turning point in the antibiotic resistance crisis.",source:"Nature",time:"4h ago",img:"https://images.unsplash.com/photo-1576086213369-97a306d36557?w=600&q=70",topics:["antibiotic","MIT","MRSA","drug resistance","bacteria","medicine"]},
+    {title:"Central Banks Signal Pause in Rate Hikes as Inflation Cools",description:"The Federal Reserve and European Central Bank both hinted at pausing interest rate increases following several months of declining inflation data, raising hopes for economic stabilization.",source:"Financial Times",time:"5h ago",img:"https://images.unsplash.com/photo-1611974789855-9c2a0a7236a3?w=600&q=70",topics:["Federal Reserve","interest rates","inflation","ECB","economy","central bank"]},
+    {title:"SpaceX Starship Completes First Full Orbital Test Successfully",description:"Elon Musk's Starship rocket completed its first full orbital trajectory, splashing down safely in the Pacific Ocean after a 90-minute flight, marking a major milestone for deep space exploration.",source:"Space.com",time:"6h ago",img:"https://images.unsplash.com/photo-1516849841032-87cbac4d88f7?w=600&q=70",topics:["SpaceX","Starship","orbital flight","Elon Musk","rocket","Pacific Ocean"]},
+    {title:"WHO Declares End to Mpox Global Health Emergency",description:"The World Health Organization officially ended the mpox public health emergency of international concern, citing a consistent global decline in cases and improved vaccine availability.",source:"WHO",time:"8h ago",img:"https://images.unsplash.com/photo-1584017911766-d451b3d0e843?w=600&q=70",topics:["WHO","mpox","public health","vaccine","emergency","global health"]},
+    {title:"EU AI Act Passes Final Parliamentary Vote",description:"The European Union's landmark Artificial Intelligence Act received final approval from the European Parliament, introducing the world's first comprehensive legal framework for AI systems.",source:"Politico",time:"10h ago",img:"https://images.unsplash.com/photo-1677442135703-1787eea5ce01?w=600&q=70",topics:["EU AI Act","European Parliament","artificial intelligence","regulation","technology law"]},
+    {title:"Record Heatwave Grips South Asia, Delhi Hits 48°C",description:"An unprecedented early-summer heatwave pushed temperatures to record highs across India and Pakistan. Delhi recorded 48°C, prompting heat emergency declarations and widespread power grid strain.",source:"BBC",time:"12h ago",img:"https://images.unsplash.com/photo-1601134467661-3d775b999c0b?w=600&q=70",topics:["heatwave","Delhi","India","Pakistan","climate","temperature record"]}
+  ],
+  technology:[
+    {title:"Apple Unveils M4 Ultra Chip with 32-Core Neural Engine",description:"Apple's new M4 Ultra processor targets creative professionals and AI workloads, boasting a 32-core neural engine and unified memory bandwidth of 800 GB/s — more than doubling the M3 Ultra.",source:"The Verge",time:"1h ago",img:"https://images.unsplash.com/photo-1517336714731-489689fd1ca8?w=800&q=70",topics:["Apple","M4 Ultra","chip","neural engine","processor","Mac"]},
+    {title:"Google DeepMind Releases Gemini 2.0 with 2M Token Context",description:"The updated Gemini 2.0 model features a two-million token context window, enabling it to process entire codebases or lengthy research papers in a single prompt.",source:"TechCrunch",time:"3h ago",img:"https://images.unsplash.com/photo-1573804633927-bfcbcd909acd?w=600&q=70",topics:["Google","Gemini 2.0","AI","context window","DeepMind","language model"]},
+    {title:"Meta Opens Quest 4 Platform to All Third-Party Developers",description:"Meta announced that its Quest 4 VR hardware will be fully open to third-party developers without SDK restrictions, aiming to accelerate the mixed reality app ecosystem.",source:"Wired",time:"5h ago",img:"https://images.unsplash.com/photo-1592478411213-6153e4ebc07d?w=600&q=70",topics:["Meta","Quest 4","VR","developers","mixed reality","SDK"]},
+    {title:"OpenAI's o3 Model Now Available for Enterprise Clients",description:"OpenAI began rolling out the o3 reasoning model to enterprise subscribers, featuring dramatically improved multi-step problem solving and mathematical reasoning capabilities.",source:"OpenAI Blog",time:"7h ago",img:"https://images.unsplash.com/photo-1485827404703-89b55fcc595e?w=600&q=70",topics:["OpenAI","o3","AI model","enterprise","reasoning","GPT"]},
+    {title:"Samsung Galaxy S25 Ultra Camera System Reviewed",description:"Early reviews of the Galaxy S25 Ultra praise its 200MP main sensor and real-time AI-powered scene optimisation, calling it the most capable smartphone camera available.",source:"GSMArena",time:"9h ago",img:"https://images.unsplash.com/photo-1610945265064-0e34e5519bbf?w=600&q=70",topics:["Samsung","Galaxy S25","camera","smartphone","200MP","AI photography"]},
+    {title:"Nvidia Blackwell B200 GPU Hits Record Sales in Data Centers",description:"Nvidia reported unprecedented demand for its Blackwell B200 GPU, with hyperscalers placing orders worth over $40 billion as AI training workloads continue to accelerate.",source:"Reuters",time:"11h ago",img:"https://images.unsplash.com/photo-1591488320449-011701bb6704?w=600&q=70",topics:["Nvidia","Blackwell","GPU","data center","AI","B200"]},
+    {title:"Waymo Expands Fully Autonomous Rides to Three New US Cities",description:"Waymo announced the expansion of its driverless robotaxi service to Austin, Nashville, and Denver, making it the largest commercial deployment of autonomous vehicles in the US.",source:"Bloomberg",time:"14h ago",img:"https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=600&q=70",topics:["Waymo","autonomous vehicles","robotaxi","Austin","self-driving","expansion"]}
+  ],
+  science:[
+    {title:"James Webb Telescope Captures Earliest Known Galaxy Formation",description:"NASA's James Webb Space Telescope imaged a galaxy cluster forming just 300 million years after the Big Bang, reshaping scientific understanding of early universe structure.",source:"NASA",time:"2h ago",img:"https://images.unsplash.com/photo-1462331940025-496dfbfc7564?w=800&q=70",topics:["James Webb","telescope","galaxy","Big Bang","NASA","universe"]},
+    {title:"New Gene Therapy Trial Shows 90% Success Rate in Sickle Cell Patients",description:"A Phase 3 clinical trial for a CRISPR-based gene therapy targeting sickle cell disease reported a 90% success rate in eliminating pain crises among participants over two years.",source:"NEJM",time:"5h ago",img:"https://images.unsplash.com/photo-1559757148-5c350d0d3c56?w=600&q=70",topics:["CRISPR","gene therapy","sickle cell","clinical trial","DNA","medicine"]},
+    {title:"Ocean Temperatures Hit Record High for Third Consecutive Year",description:"Global ocean surface temperatures reached an all-time high for the third straight year, with scientists warning of accelerating coral bleaching, stronger hurricanes and disrupted fisheries.",source:"NOAA",time:"7h ago",img:"https://images.unsplash.com/photo-1518020382113-a7e8fc38eac9?w=600&q=70",topics:["ocean temperature","climate change","NOAA","coral bleaching","hurricanes","global warming"]},
+    {title:"Scientists Create Self-Healing Material Inspired by Human Skin",description:"Engineers at Stanford developed a polymer composite that autonomously repairs fractures within 24 hours at room temperature, opening possibilities for self-repairing electronics and infrastructure.",source:"Stanford",time:"9h ago",img:"https://images.unsplash.com/photo-1532187863486-abf9dbad1b69?w=600&q=70",topics:["Stanford","self-healing","material","polymer","electronics","engineering"]},
+    {title:"Mars Perseverance Rover Collects Most Promising Rock Sample Yet",description:"NASA's Perseverance rover extracted a rock core from an ancient river delta region on Mars that shows chemical signatures strongly associated with past microbial life.",source:"NASA JPL",time:"11h ago",img:"https://images.unsplash.com/photo-1614728894747-a83421e2b9c9?w=600&q=70",topics:["Mars","Perseverance","rover","NASA","rock sample","microbial life"]},
+    {title:"Researchers Achieve Nuclear Fusion Ignition for Fifth Time",description:"The National Ignition Facility reported its fifth consecutive fusion ignition experiment, each yielding more energy output than the last, strengthening the case for commercial fusion power by 2040.",source:"Science",time:"13h ago",img:"https://images.unsplash.com/photo-1635070041078-e363dbe005cb?w=600&q=70",topics:["nuclear fusion","ignition","NIF","energy","fusion power","clean energy"]},
+    {title:"Newly Found Deep-Sea Species Rewrites Understanding of Ocean Ecosystems",description:"A deep-sea expedition discovered 23 previously unknown species near hydrothermal vents in the Pacific, including organisms that survive without photosynthesis in extreme pressure and heat.",source:"Nature",time:"16h ago",img:"https://images.unsplash.com/photo-1518020382113-a7e8fc38eac9?w=600&q=70",topics:["deep sea","new species","hydrothermal vent","Pacific","ocean","biodiversity"]}
+  ],
+  business:[
+    {title:"Tesla Reports Record Q2 Deliveries, Stock Surges 12%",description:"Tesla delivered 480,000 vehicles in Q2, beating analyst expectations by 8% and marking its highest-ever quarterly delivery figure. The news sent shares up 12% in after-hours trading.",source:"Bloomberg",time:"1h ago",img:"https://images.unsplash.com/photo-1560958089-b8a1929cea89?w=800&q=70",topics:["Tesla","deliveries","Q2","stock","electric vehicles","earnings"]},
+    {title:"Amazon Acquires AI Startup Adept for $1.3 Billion",description:"Amazon completed its acquisition of AI agent startup Adept, bringing on its founding team and technology to accelerate Alexa's transition to a fully autonomous AI assistant platform.",source:"WSJ",time:"4h ago",img:"https://images.unsplash.com/photo-1523474253046-8cd2748b5fd2?w=600&q=70",topics:["Amazon","Adept","acquisition","AI","Alexa","startup"]},
+    {title:"India Overtakes China as World's Fastest-Growing Major Economy",description:"The IMF revised its growth forecasts, projecting India's GDP to expand at 7.8% in 2025, overtaking China's 5.1% and cementing India's status as the world's fastest-growing major economy.",source:"IMF",time:"6h ago",img:"https://images.unsplash.com/photo-1524492412937-b28074a5d7da?w=600&q=70",topics:["India","China","GDP","IMF","economy","growth"]},
+    {title:"Microsoft Azure Revenue Grows 31% on AI Demand",description:"Microsoft reported Azure cloud revenue growth of 31% year-over-year, driven almost entirely by AI workloads and Copilot integrations across its enterprise product suite.",source:"CNBC",time:"8h ago",img:"https://images.unsplash.com/photo-1633419461186-7d40a38105ec?w=600&q=70",topics:["Microsoft","Azure","cloud","AI","Copilot","revenue"]},
+    {title:"OPEC+ Agrees to Extend Production Cuts Through End of 2025",description:"OPEC+ members agreed to maintain their existing oil production cuts until December 2025, citing uncertainty over global demand growth and the continued rise of electric vehicle adoption.",source:"Reuters",time:"10h ago",img:"https://images.unsplash.com/photo-1518709268805-4e9042af9f23?w=600&q=70",topics:["OPEC","oil","production cuts","2025","energy","crude oil"]},
+    {title:"Apple Becomes First Company to Reach $4 Trillion Market Cap",description:"Apple's stock crossed the threshold that pushed its market capitalisation above $4 trillion, making it the first company in history to reach that valuation milestone.",source:"FT",time:"12h ago",img:"https://images.unsplash.com/photo-1611532736597-de2d4265fba3?w=600&q=70",topics:["Apple","market cap","$4 trillion","stock","valuation","Wall Street"]},
+    {title:"Global Supply Chain Disruptions Ease as Shipping Rates Normalize",description:"After two years of elevated freight costs, global shipping rates have returned to pre-pandemic levels as new container capacity comes online and consumer demand moderates.",source:"Economist",time:"15h ago",img:"https://images.unsplash.com/photo-1578575437130-527eed3abbec?w=600&q=70",topics:["supply chain","shipping","freight","container","pandemic","trade"]}
+  ],
+  health:[
+    {title:"New Alzheimer's Drug Slows Cognitive Decline by 35% in Trial",description:"Pharmaceutical giant Eli Lilly reported that its experimental Alzheimer's drug donanemab slowed cognitive decline by 35% in a Phase 3 trial, potentially offering the most effective treatment yet.",source:"NEJM",time:"2h ago",img:"https://images.unsplash.com/photo-1559757175-0eb30cd8c063?w=800&q=70",topics:["Alzheimer's","donanemab","Eli Lilly","clinical trial","cognitive decline","drug"]},
+    {title:"WHO Recommends Updated COVID Booster for 2025-2026 Season",description:"The World Health Organization recommended updating COVID-19 booster vaccines to target the JN.1 and KP.2 variants ahead of the upcoming respiratory virus season.",source:"WHO",time:"5h ago",img:"https://images.unsplash.com/photo-1584118624012-df056829fbd0?w=600&q=70",topics:["COVID","booster","vaccine","WHO","JN.1","KP.2"]},
+    {title:"Study Finds Ultra-Processed Foods Linked to 32 Harmful Health Conditions",description:"A comprehensive meta-analysis of 45 studies involving 10 million people found that high consumption of ultra-processed foods is associated with 32 adverse health outcomes including cardiovascular disease and depression.",source:"BMJ",time:"7h ago",img:"https://images.unsplash.com/photo-1567620905732-2d1ec7ab7445?w=600&q=70",topics:["ultra-processed food","health","cardiovascular","depression","diet","meta-analysis"]},
+    {title:"GLP-1 Drug Prescriptions Double in 12 Months Amid Obesity Crisis",description:"Prescriptions for GLP-1 receptor agonists like Ozempic and Wegovy doubled globally over the past year as governments expand coverage and new formulations enter the market.",source:"Lancet",time:"9h ago",img:"https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?w=600&q=70",topics:["Ozempic","Wegovy","GLP-1","obesity","prescription","weight loss"]},
+    {title:"Skin Cancer Rates Rise 40% Over a Decade, Researchers Warn",description:"New data from dermatology researchers show a 40% increase in melanoma diagnoses over the past decade, with younger age groups showing the steepest rise attributed to UV exposure and tanning beds.",source:"JAMA",time:"11h ago",img:"https://images.unsplash.com/photo-1612349317150-e413f6a5b16d?w=600&q=70",topics:["skin cancer","melanoma","UV","tanning","dermatology","JAMA"]},
+    {title:"Mental Health App Usage Surges Among Teenagers Post-Pandemic",description:"Global mental health app downloads increased 78% among teenagers aged 13–17 since 2020, raising both optimism about digital mental health tools and concerns about privacy and clinical accuracy.",source:"APA",time:"13h ago",img:"https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=600&q=70",topics:["mental health","teenagers","apps","pandemic","digital health","privacy"]},
+    {title:"Breakthrough in Malaria Vaccine Shows 75% Efficacy in African Trials",description:"The R21/Matrix-M malaria vaccine demonstrated 75% efficacy in large-scale trials across five African countries, approaching the WHO's longstanding threshold and raising hopes for widespread deployment.",source:"Lancet",time:"16h ago",img:"https://images.unsplash.com/photo-1559757148-5c350d0d3c56?w=600&q=70",topics:["malaria","vaccine","R21","Africa","WHO","efficacy"]}
+  ],
+  sports:[
+    {title:"Real Madrid Wins UEFA Champions League Final in Extra Time",description:"Real Madrid defeated Manchester City 3-2 in a thrilling Champions League final in Berlin, with Vinicius Jr. scoring the decisive goal in the 118th minute to secure a record 16th European title.",source:"ESPN",time:"3h ago",img:"https://images.unsplash.com/photo-1574629810360-7efbbe195018?w=800&q=70",topics:["Real Madrid","Champions League","Manchester City","Vinicius Jr.","final","Berlin"]},
+    {title:"Novak Djokovic Wins Record 25th Grand Slam Title at Wimbledon",description:"Novak Djokovic claimed his 25th Grand Slam title with a four-set victory at Wimbledon, extending his all-time record and cementing his legacy as the greatest men's tennis player of the modern era.",source:"BBC Sport",time:"6h ago",img:"https://images.unsplash.com/photo-1595435934249-5df7ed86e1c0?w=600&q=70",topics:["Djokovic","Wimbledon","Grand Slam","tennis","record","25th title"]},
+    {title:"India Clinches T20 World Cup Title Defeating Australia in Final",description:"India won the ICC T20 World Cup for the third time, defeating Australia by 6 wickets in the final in Barbados, with Virat Kohli named Player of the Tournament.",source:"Cricinfo",time:"8h ago",img:"https://images.unsplash.com/photo-1531415074968-036ba1b575da?w=600&q=70",topics:["India","T20 World Cup","Australia","cricket","ICC","Virat Kohli"]},
+    {title:"LeBron James Announces Retirement After 22 NBA Seasons",description:"LeBron James officially announced his retirement from professional basketball, ending a 22-year career with four NBA championships, four MVP awards and the all-time scoring record.",source:"ESPN",time:"10h ago",img:"https://images.unsplash.com/photo-1546519638405-a2-9f2f3ea?w=600&q=70",topics:["LeBron James","NBA","retirement","basketball","MVP","scoring record"]},
+    {title:"Formula 1 Introduces Fully Electric Race Series for 2027",description:"Formula 1 officially confirmed the launch of an all-electric championship starting in 2027, running alongside the existing F1 season and using street circuits in major global cities.",source:"Autosport",time:"12h ago",img:"https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=600&q=70",topics:["Formula 1","electric","race series","2027","EV","motorsport"]},
+    {title:"Olympics 2028 Los Angeles Announces New Sports Including Cricket",description:"The LA 2028 Olympics officially confirmed cricket as a new addition to the programme alongside flag football and squash, marking cricket's return to the Olympics after 128 years.",source:"IOC",time:"14h ago",img:"https://images.unsplash.com/photo-1528928441742-b4bf832d9036?w=600&q=70",topics:["Olympics","2028","Los Angeles","cricket","flag football","IOC"]},
+    {title:"Max Verstappen Wins Fifth Consecutive F1 World Championship",description:"Max Verstappen secured his fifth consecutive Formula 1 drivers' championship at the Japanese Grand Prix, equalling the record of Michael Schumacher for consecutive titles.",source:"Sky Sports",time:"17h ago",img:"https://images.unsplash.com/photo-1611348524140-53c9a25263d6?w=600&q=70",topics:["Verstappen","Formula 1","championship","Japan","Schumacher","record"]}
+  ],
+  entertainment:[
+    {title:"Dune: Messiah Begins Production With Original Cast Returning",description:"Legendary Pictures confirmed that principal photography on Dune: Messiah has begun in Budapest, with Timothée Chalamet, Zendaya and the full original cast reprising their roles.",source:"Variety",time:"2h ago",img:"https://images.unsplash.com/photo-1536440136628-849c177e76a1?w=800&q=70",topics:["Dune","Messiah","Timothée Chalamet","Zendaya","filming","Legendary Pictures"]},
+    {title:"Taylor Swift's Eras Tour Breaks $2 Billion Global Revenue Record",description:"Taylor Swift's Eras Tour became the first concert tour in history to gross over $2 billion globally, shattering the previous record by nearly $800 million.",source:"Billboard",time:"4h ago",img:"https://images.unsplash.com/photo-1470229722913-7c0e2dbbafd3?w=600&q=70",topics:["Taylor Swift","Eras Tour","concert","revenue","record","$2 billion"]},
+    {title:"Netflix Releases Highly Anticipated Squid Game Season 3",description:"Netflix dropped all seven episodes of Squid Game Season 3 simultaneously, breaking the platform's 24-hour viewing record within 12 hours of release.",source:"Netflix",time:"6h ago",img:"https://images.unsplash.com/photo-1611162616305-c69b3fa7fbe0?w=600&q=70",topics:["Netflix","Squid Game","Season 3","viewing record","streaming","Korea"]},
+    {title:"Oscars 2026 Nominations Announced — AI Film Controversy Erupts",description:"The Academy of Motion Picture Arts and Sciences announced its 2026 Oscar nominations, igniting debate after two AI-assisted films received nods in the Best Picture category.",source:"THR",time:"8h ago",img:"https://images.unsplash.com/photo-1598899134739-24c46f58b8c0?w=600&q=70",topics:["Oscars","2026","AI film","nominations","Academy Awards","controversy"]},
+    {title:"Spotify Reports Podcast Revenue Overtakes Music Streaming",description:"For the first time in company history, Spotify's podcast and audiobook revenue surpassed music streaming income in Q1, signalling a fundamental shift in audio consumption habits.",source:"Bloomberg",time:"10h ago",img:"https://images.unsplash.com/photo-1614680376573-df3480f0c6ff?w=600&q=70",topics:["Spotify","podcast","music","revenue","streaming","audiobook"]},
+    {title:"Grand Theft Auto VI Release Date Confirmed for November 2025",description:"Rockstar Games officially confirmed Grand Theft Auto VI will launch on November 20, 2025 for PlayStation 5 and Xbox Series X, with a PC release following in early 2026.",source:"IGN",time:"12h ago",img:"https://images.unsplash.com/photo-1493711662062-fa541adb3fc8?w=600&q=70",topics:["GTA VI","Rockstar","release date","PlayStation 5","Xbox","video game"]},
+    {title:"Amazon Prime Video Buys Rights to Premier League Matches Through 2030",description:"Amazon secured an extended deal to broadcast 30 Premier League matches per season through 2030, expanding its sports streaming portfolio and challenging Sky Sports and TNT Sports.",source:"Guardian",time:"15h ago",img:"https://images.unsplash.com/photo-1574629810360-7efbbe195018?w=600&q=70",topics:["Amazon","Premier League","football","streaming","broadcast rights","2030"]}
+  ]
+};
+
+function generateQuiz(article) {
+  const t = article.topics || [];
+  const title = article.title;
+  const desc = article.description || '';
+  const source = article.source;
+
+  const words = (title + ' ' + desc).split(/\s+/).filter(w => w.length > 4);
+
+  const questions = [];
+
+  questions.push({
+    q: `What is the main subject of this ${source} report?`,
+    options: shuffleWrong(title.split(' ').slice(0,4).join(' '), [
+      t[1] ? 'A debate about ' + t[1] : 'An economic forecast',
+      t[2] ? 'A study on ' + t[2] : 'A political summit',
+      'A product launch announcement'
+    ]),
+    answer: 0,
+    explanation: `The article directly reports on "${title.substring(0,60)}…"`
+  });
+
+  questions.push({
+    q: `Which outlet published this story?`,
+    options: shuffleWrong(source, ['BBC News', 'Associated Press', 'New York Times', 'Al Jazeera', 'The Guardian', 'CNN', 'Bloomberg', 'Reuters'].filter(s => s !== source).slice(0,3)),
+    answer: 0,
+    explanation: `This article was published by ${source}.`
+  });
+
+  if (desc.length > 40) {
+    const detailWord = t[0] || words[3] || 'the topic';
+    questions.push({
+      q: `Based on the article, which statement best describes the reported development?`,
+      options: shuffleWrong(
+        desc.split('.')[0].trim(),
+        [
+          `Researchers reversed earlier findings on ${detailWord}`,
+          `Officials denied any link between events and ${t[1] || detailWord}`,
+          `Experts remained undecided with no clear outcome announced`
+        ]
+      ),
+      answer: 0,
+      explanation: `The opening of the description states: "${desc.split('.')[0].trim().substring(0,80)}…"`
+    });
+  }
+
+  const keyword = t[0] || 'this story';
+  questions.push({
+    q: `Which of these topics is directly covered in the article?`,
+    options: shuffleWrong(keyword, [
+      t[3] || 'cryptocurrency trading',
+      t[4] || 'ancient history',
+      t[5] || 'fashion trends'
+    ]),
+    answer: 0,
+    explanation: `"${keyword}" is a central theme discussed throughout the article.`
+  });
+
+  return questions.map(q => {
+    const opts = q.options;
+    const correct = opts[0];
+    const shuffled = opts.sort(() => Math.random() - 0.5);
+    return { ...q, options: shuffled, answer: shuffled.indexOf(correct) };
+  });
+}
+
+function shuffleWrong(correct, wrongs) {
+  return [correct, ...wrongs.slice(0,3)];
+}
+
+let articles = [];
+let carouselIdx = 0;
+let carouselTotal = 0;
+let carouselTimer;
+let quizQs = [], quizIdx = 0, quizScore = 0, quizAnswered = false;
+
+function loadCategory(cat, btn) {
+  document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderSkeletons();
+
+  setTimeout(() => {
+    articles = MOCK[cat] || MOCK.general;
+    renderCarousel(articles.slice(0,4));
+    renderNews(articles);
+  }, 350);
+}
+
+function renderCarousel(items) {
+  const wrap = document.getElementById('carouselWrap');
+  const track = document.getElementById('carouselTrack');
+  const dots = document.getElementById('carouselDots');
+  carouselTotal = items.length;
+  carouselIdx = 0;
+
+  track.innerHTML = items.map((a, i) => `
+    <div class="carousel-slide" onclick="openQuiz(${i})">
+      <img src="${a.img}" alt="${a.title}" onerror="this.style.display='none'" loading="lazy">
+      <div class="slide-overlay">
+        <div class="slide-source">${a.source}</div>
+        <div class="slide-title">${a.title}</div>
+        <button class="slide-quiz-btn" onclick="event.stopPropagation();openQuiz(${i})">📝 Quiz Me</button>
+      </div>
+    </div>
+  `).join('');
+
+  dots.innerHTML = items.map((_,i) => `<div class="dot ${i===0?'active':''}" onclick="goToSlide(${i})"></div>`).join('');
+
+  wrap.style.display = 'block';
+  clearInterval(carouselTimer);
+  carouselTimer = setInterval(() => carouselMove(1), 5000);
+}
+
+function carouselMove(dir) {
+  carouselIdx = (carouselIdx + dir + carouselTotal) % carouselTotal;
+  updateCarousel();
+}
+function goToSlide(i) { carouselIdx = i; updateCarousel(); clearInterval(carouselTimer); carouselTimer = setInterval(() => carouselMove(1), 5000); }
+function updateCarousel() {
+  document.getElementById('carouselTrack').style.transform = `translateX(-${carouselIdx * 100}%)`;
+  document.querySelectorAll('.dot').forEach((d,i) => d.classList.toggle('active', i === carouselIdx));
+}
+
+function timeAgo(str){ const d=Math.floor((Date.now()-new Date(str))/60000); if(d<60)return d+'m ago'; if(d<1440)return Math.floor(d/60)+'h ago'; return Math.floor(d/1440)+'d ago'; }
+
+function renderNews(arts) {
+  const feat = arts[0], side = arts.slice(1,4), more = arts.slice(4);
+
+  document.getElementById('breakingText').textContent = feat.title;
+
+  document.getElementById('newsGrid').innerHTML = `
+    <div class="news-card featured" onclick="openQuiz(0)">
+      <div class="card-img-wrap">
+        <img src="${feat.img}" alt="${feat.title}" onerror="this.parentElement.innerHTML='<div class=card-img-placeholder>📰</div>'" loading="lazy" style="height:220px;object-fit:cover;width:100%;display:block">
+      </div>
+      <div class="card-body">
+        <div class="card-source">${feat.source}</div>
+        <div class="card-headline">${feat.title}</div>
+        <div class="card-desc">${feat.description}</div>
+        <div class="card-footer">
+          <span class="card-time">${feat.time}</span>
+          <button class="card-quiz-btn" onclick="event.stopPropagation();openQuiz(0)">Quiz Me →</button>
+        </div>
+      </div>
+    </div>
+    <div class="side-list">
+      ${side.map((a,i) => `
+        <div class="side-card" onclick="openQuiz(${i+1})">
+          <div class="side-num">0${i+1}</div>
+          <div class="side-content">
+            <div class="side-source">${a.source}</div>
+            <div class="side-headline">${a.title}</div>
+            <button class="side-quiz-btn" onclick="event.stopPropagation();openQuiz(${i+1})">Take Quiz</button>
+          </div>
+        </div>`).join('')}
+    </div>`;
+
+  document.getElementById('moreGrid').innerHTML = more.map((a,i) => `
+    <div class="news-card" onclick="openQuiz(${i+4})">
+      <div class="card-img-wrap">
+        <img src="${a.img}" alt="${a.title}" onerror="this.parentElement.innerHTML='<div class=card-img-placeholder style=height:140px>📰</div>'" loading="lazy" style="height:140px;object-fit:cover;width:100%;display:block">
+      </div>
+      <div class="card-body">
+        <div class="card-source">${a.source}</div>
+        <div class="card-headline" style="font-size:.92rem">${a.title}</div>
+        <div class="card-footer">
+          <span class="card-time">${a.time}</span>
+          <button class="card-quiz-btn" onclick="event.stopPropagation();openQuiz(${i+4})">Quiz Me →</button>
+        </div>
+      </div>
+    </div>`).join('');
+}
+
+function renderSkeletons() {
+  document.getElementById('carouselWrap').style.display='none';
+  document.getElementById('newsGrid').innerHTML=`
+    <div class="news-card featured">
+      <div class="skeleton" style="height:220px"></div>
+      <div class="card-body" style="gap:10px">
+        <div class="skeleton" style="height:11px;width:80px"></div>
+        <div class="skeleton" style="height:26px;width:90%"></div>
+        <div class="skeleton" style="height:22px;width:70%"></div>
+        <div class="skeleton" style="height:11px;width:100%;margin-top:auto"></div>
+      </div>
+    </div>
+    <div class="side-list">
+      ${[1,2,3].map(()=>`<div class="side-card">
+        <div class="skeleton" style="width:28px;height:28px;border-radius:4px;flex-shrink:0"></div>
+        <div class="side-content">
+          <div class="skeleton" style="height:10px;width:60px;margin-bottom:6px"></div>
+          <div class="skeleton" style="height:15px;width:100%;margin-bottom:4px"></div>
+          <div class="skeleton" style="height:15px;width:75%"></div>
+        </div></div>`).join('')}
+    </div>`;
+  document.getElementById('moreGrid').innerHTML=[1,2,3].map(()=>`
+    <div class="news-card">
+      <div class="skeleton" style="height:140px"></div>
+      <div class="card-body">
+        <div class="skeleton" style="height:10px;width:70px;margin-bottom:8px"></div>
+        <div class="skeleton" style="height:16px;width:100%;margin-bottom:5px"></div>
+        <div class="skeleton" style="height:16px;width:80%"></div>
+      </div>
+    </div>`).join('');
+}
+
+function openQuiz(idx) {
+  const article = articles[idx];
+  if (!article) return;
+  document.getElementById('qmArticleTitle').textContent = article.title;
+  document.getElementById('quizModalBody').innerHTML = `<div class="qm-loading"><div class="qm-spinner"></div><p>Preparing your quiz…</p></div>`;
+  document.getElementById('modalOverlay').classList.add('open');
+  document.body.style.overflow = 'hidden';
+
+  setTimeout(() => {
+    quizQs = generateQuiz(article);
+    quizIdx = 0; quizScore = 0; quizAnswered = false;
+    renderQ();
+  }, 600);
+}
+
+function renderQ() {
+  const q = quizQs[quizIdx];
+  const pct = (quizIdx / quizQs.length) * 100;
+  const letters = ['A','B','C','D'];
+  document.getElementById('quizModalBody').innerHTML = `
+    <div class="qm-progress-bar"><div class="qm-progress-fill" style="width:${pct}%"></div></div>
+    <div class="qm-q-num">Question ${quizIdx+1} of ${quizQs.length}</div>
+    <div class="qm-question">${q.q}</div>
+    <div class="qm-options">
+      ${q.options.map((opt,i) => `
+        <button class="qm-opt" onclick="selectAns(this,${i})">
+          <span class="opt-key">${letters[i]}</span>${opt}
+        </button>`).join('')}
+    </div>
+    <div class="qm-feedback" id="qmFb"></div>
+    <div class="qm-actions">
+      <span class="qm-score">Score: ${quizScore}/${quizQs.length}</span>
+      <button class="btn-ink" id="qmNext" onclick="nextQ()" disabled>${quizIdx===quizQs.length-1?'See Result':'Next →'}</button>
+    </div>`;
+  quizAnswered = false;
+}
+
+function selectAns(btn, idx) {
+  if (quizAnswered) return;
+  quizAnswered = true;
+  const q = quizQs[quizIdx];
+  document.querySelectorAll('.qm-opt').forEach(o => o.disabled = true);
+  const fb = document.getElementById('qmFb');
+  if (idx === q.answer) {
+    btn.classList.add('correct');
+    quizScore++;
+    fb.textContent = '✓ ' + q.explanation;
+    fb.className = 'qm-feedback show ok';
+  } else {
+    btn.classList.add('wrong');
+    document.querySelectorAll('.qm-opt')[q.answer].classList.add('correct');
+    fb.textContent = '✗ ' + q.explanation;
+    fb.className = 'qm-feedback show bad';
+  }
+  document.getElementById('qmNext').disabled = false;
+}
+
+function nextQ() {
+  quizIdx++;
+  if (quizIdx >= quizQs.length) return showResult();
+  renderQ();
+}
+
+function showResult() {
+  const pct = Math.round((quizScore / quizQs.length) * 100);
+  const emoji = pct===100?'🏆':pct>=75?'🎯':pct>=50?'📖':'🔄';
+  const label = pct===100?'Perfect score! You read carefully.'
+    :pct>=75?'Great work — solid comprehension!'
+    :pct>=50?'Not bad — try re-reading the article.'
+    :'Have another look at the story.';
+  document.getElementById('quizModalBody').innerHTML = `
+    <div class="qm-result">
+      <div class="result-badge">${emoji}</div>
+      <div class="result-score">${quizScore} / ${quizQs.length}</div>
+      <div class="result-label">${label}</div>
+      <button class="btn-accent" onclick="closeQuiz()">Back to Headlines</button>
+    </div>`;
+}
+
+function closeQuiz() {
+  document.getElementById('modalOverlay').classList.remove('open');
+  document.body.style.overflow = '';
+}
+function handleOverlayClick(e) { if(e.target===document.getElementById('modalOverlay')) closeQuiz(); }
+
+loadCategory('general', document.querySelector('.cat-btn'));
+</script>
+</body>
+</html>
